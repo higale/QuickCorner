@@ -1,0 +1,13 @@
+* text=auto
+
+*.pas text eol=crlf
+*.dpr text eol=crlf
+*.dproj text eol=crlf
+*.deployproj text eol=crlf
+*.fmx text eol=crlf
+*.md text eol=lf
+
+*.png binary
+*.ico binary
+*.icns binary
+*.res binary

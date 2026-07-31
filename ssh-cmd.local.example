@@ -1,0 +1,6 @@
+# Copy this file to ssh-cmd.local and adjust values for your Windows host.
+# ssh-cmd.local is ignored by Git via *.local.
+
+SSH_TARGET="user@windows-host"
+# SSH_OPTS="-p 2222"
+WIN_PROJECT_DIR="C:\\path\\to\\QuickCorner"

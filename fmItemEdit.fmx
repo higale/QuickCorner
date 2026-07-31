@@ -1,0 +1,203 @@
+object FormItemEdit: TFormItemEdit
+  Left = 0
+  Top = 0
+  BorderIcons = [biSystemMenu]
+  BorderStyle = Single
+  Caption = #32534#36753#26465#30446
+  ClientHeight = 263
+  ClientWidth = 414
+  Position = Designed
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnDestroy = FormDestroy
+  OnShow = FormShow
+  DesignerMasterStyle = 0
+  object OpenDialogImage: TOpenDialog
+    DefaultExt = 'png'
+    Left = 128
+    Top = 48
+  end
+  object SaveDialogImage: TSaveDialog
+    DefaultExt = 'png'
+    Left = 160
+    Top = 48
+  end
+  object pmImage: TPopupMenu
+    Left = 224
+    Top = 80
+    object miLoad: TMenuItem
+      Text = #25171#24320
+      OnClick = imgIconClick
+    end
+    object miLoadPro: TMenuItem
+      Text = #25171#24320'('#19981#21387#32553')'
+      OnClick = miLoadProClick
+    end
+    object miSave: TMenuItem
+      Text = #21478#23384
+      OnClick = miSaveClick
+    end
+  end
+  object btnCanel: TCornerButton
+    CanFocus = False
+    ModalResult = 2
+    Position.X = 304.000000000000000000
+    Position.Y = 224.000000000000000000
+    Sides = [Top, Left, Bottom, Right]
+    TabOrder = 16
+    Text = #21462#28040
+    TextSettings.Trimming = None
+    XRadius = 3.000000000000000000
+    YRadius = 3.000000000000000000
+  end
+  object btnOK: TCornerButton
+    CanFocus = False
+    ModalResult = 1
+    Position.X = 200.000000000000000000
+    Position.Y = 224.000000000000000000
+    Sides = [Top, Left, Bottom, Right]
+    TabOrder = 17
+    Text = #30830#23450
+    TextSettings.Trimming = None
+    XRadius = 3.000000000000000000
+    YRadius = 3.000000000000000000
+  end
+  object cbRunas: TCheckBox
+    CanFocus = False
+    Position.X = 256.000000000000000000
+    Position.Y = 36.000000000000000000
+    TabOrder = 15
+    Text = #31649#29702#21592#26435#38480#36816#34892
+  end
+  object edtCaption: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 5
+    Position.X = 24.000000000000000000
+    Position.Y = 36.000000000000000000
+    Size.Width = 129.000000000000000000
+    Size.Height = 22.000000000000000000
+    Size.PlatformDefault = False
+  end
+  object edtExefile: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 8
+    Position.X = 24.000000000000000000
+    Position.Y = 84.000000000000000000
+    Size.Width = 361.000000000000000000
+    Size.Height = 22.000000000000000000
+    Size.PlatformDefault = False
+  end
+  object edtParam: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 2
+    Position.X = 24.000000000000000000
+    Position.Y = 132.000000000000000000
+    Size.Width = 361.000000000000000000
+    Size.Height = 22.000000000000000000
+    Size.PlatformDefault = False
+  end
+  object edtWorkDir: TEdit
+    Touch.InteractiveGestures = [LongTap, DoubleTap]
+    TabOrder = 0
+    Position.X = 24.000000000000000000
+    Position.Y = 180.000000000000000000
+    Size.Width = 361.000000000000000000
+    Size.Height = 22.000000000000000000
+    Size.PlatformDefault = False
+    OnChangeTracking = edtWorkDirChangeTracking
+  end
+  object Label1: TLabel
+    Position.X = 24.000000000000000000
+    Position.Y = 64.000000000000000000
+    Size.Width = 129.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = #31243#24207#25991#20214
+    TabOrder = 10
+  end
+  object Label2: TLabel
+    Position.X = 24.000000000000000000
+    Position.Y = 112.000000000000000000
+    Size.Width = 129.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = #36816#34892#21442#25968
+    TabOrder = 7
+  end
+  object Label3: TLabel
+    Position.X = 24.000000000000000000
+    Position.Y = 160.000000000000000000
+    Size.Width = 129.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = #24037#20316#30446#24405
+    TabOrder = 4
+  end
+  object Label4: TLabel
+    Position.X = 24.000000000000000000
+    Position.Y = 16.000000000000000000
+    Size.Width = 129.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    Text = #26631#39064
+    TabOrder = 6
+  end
+  object lblExpEnvPath: TLabel
+    Position.X = 8.000000000000000000
+    Position.Y = 202.000000000000000000
+    Size.Width = 406.000000000000000000
+    Size.Height = 17.000000000000000000
+    Size.PlatformDefault = False
+    TextSettings.HorzAlign = Center
+    TabOrder = 11
+  end
+  object Rectangle1: TRectangle
+    Fill.Kind = None
+    Position.X = 200.000000000000000000
+    Position.Y = 31.000000000000000000
+    Size.Width = 32.000000000000000000
+    Size.Height = 32.000000000000000000
+    Size.PlatformDefault = False
+    Stroke.Color = x40808080
+    OnDragOver = imgIconDragOver
+    OnDragDrop = imgIconDragDrop
+    object imgIcon: TImage
+      MultiResBitmap = <
+        item
+          Width = 24
+          Height = 24
+          PNG = {
+            89504E470D0A1A0A0000000D4948445200000018000000180806000000E0773D
+            F80000000473424954080808087C086488000001CF494441544889ED93BD6B53
+            5118C67FEFC94D220E82348274B0C6AFDC1B4104290875101DC4C15985202EE2
+            A0B848A1ED14516E3EC8A0A0E02038482974EEE8242E8A3A283475F54F28D57C
+            DD7B5E071B8DC98DF7423338F4990ECF39EFF37BDF7338B0AB18C9B071BCD23E
+            E28879A02279B161B9B9B8E7F54E0066D8481979A65042754EC5AC788DD6CCC4
+            00C5AA1E42E5D28095B3BDD4C58901D617E41BF06EC0B238FA615CF1B17AFBA8
+            57FB713631002030B684B20CBC3146CE7F9DCF7E1E57ECA83CB538ABFF028C3C
+            725279D5CE35455600C49A1BCD25E7D5C4008587ADBCA49D8FA0FBB7439AD24E
+            9F5E2F4B77F8ECC8152591A4532FFAE1000A9ECD0477A3CE46025CBF7BCBAB77
+            2247766BBD45E0C22855EF9D29EBDE5840B1BE751083AF564A6E25B83EB857F0
+            7B73A8FA51608499AD6C702716106AE63190FB55649FBB95D66180138DCD9C88
+            2E4786F719A2F385DAF7E9B100B7DABD2DCAD5016B1F384F004C90798410F7AB
+            0F88A6EFFF05ED2F4EFA9D6268CC27D0EC4867F056C103A66200DBD2531B0BD9
+            2F7F2658D59435F2322A1C40E15CF27040E5F714E2FA3A85E935809B890392C8
+            9A2B1B4BCE9AA3A67B59104FE0BDC2A6EEE07703081A82E431E12CB036A17677
+            F53FEB27F7528AE85A2B73F80000000049454E44AE426082}
+        end>
+      Align = Client
+      Margins.Left = 4.000000000000000000
+      Margins.Top = 4.000000000000000000
+      Margins.Right = 4.000000000000000000
+      Margins.Bottom = 4.000000000000000000
+      PopupMenu = pmImage
+      Size.Width = 24.000000000000000000
+      Size.Height = 24.000000000000000000
+      Size.PlatformDefault = False
+      OnDragOver = imgIconDragOver
+      OnDragDrop = imgIconDragDrop
+      OnClick = imgIconClick
+    end
+  end
+end

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PRLCTL="${PRLCTL:-/Applications/Parallels Desktop.app/Contents/MacOS/prlctl}"
+VM_NAME="${VM_NAME:-Win10}"
+WIN_PROJECT_DIR="${WIN_PROJECT_DIR:-}"
+
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $0 <windows command> [args...]" >&2
+  echo "Example: $0 'build.cmd' Debug Win64" >&2
+  exit 2
+fi
+
+if [[ ! -x "$PRLCTL" ]]; then
+  echo "prlctl not found or not executable: $PRLCTL" >&2
+  exit 1
+fi
+
+if [[ -z "$WIN_PROJECT_DIR" ]]; then
+  echo "WIN_PROJECT_DIR is required" >&2
+  echo "Set it to the Windows path of the QuickCorner working copy." >&2
+  exit 2
+fi
+
+WIN_CMD="$*"
+
+echo "[INFO] VM: $VM_NAME"
+echo "[INFO] Project: $WIN_PROJECT_DIR"
+echo "[INFO] Command: $WIN_CMD"
+
+"$PRLCTL" exec "$VM_NAME" --current-user cmd.exe /d /s /c "cd /d $WIN_PROJECT_DIR && $WIN_CMD"

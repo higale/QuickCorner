@@ -1,0 +1,53 @@
+# Delphi compiler and linker output
+*.dcu
+*.dcp
+*.bpl
+*.dpl
+*.dll
+*.exe
+*.map
+*.rsm
+*.tds
+*.stat
+/QuickCorner.res
+
+# Delphi IDE local state and history
+*.local
+*.identcache
+*.projdata
+__history/
+
+# Platform build directories
+Win32/
+Win64/
+OSX32/
+OSX64/
+OSXARM64/
+Android/
+Android64/
+iOSDevice64/
+iOSSimARM64/
+
+# macOS bundles and debug symbols
+*.app/
+*.dSYM/
+*.dmg
+*.pkg
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+*~
+
+# Local environment files
+.env
+.env.*
+
+# vscode
+/GPATH
+/GRTAGS
+/GTAGS
+
+__recovery/*

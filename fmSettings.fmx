@@ -1,0 +1,163 @@
+object FormSettings: TFormSettings
+  Left = 0
+  Top = 0
+  BorderIcons = [biSystemMenu]
+  BorderStyle = Single
+  Caption = #35774#32622
+  ClientHeight = 307
+  ClientWidth = 395
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  OnCreate = FormCreate
+  OnClose = FormClose
+  OnShow = FormShow
+  DesignerMasterStyle = 0
+  object btnOK: TCornerButton
+    Anchors = [akBottom]
+    CanFocus = False
+    ModalResult = 1
+    Position.X = 154.000000000000000000
+    Position.Y = 269.000000000000000000
+    Sides = [Top, Left, Bottom, Right]
+    TabOrder = 0
+    Text = #30830#23450
+    TextSettings.Trimming = None
+    XRadius = 3.000000000000000000
+    YRadius = 3.000000000000000000
+    OnClick = btnOKClick
+  end
+  object TGroupBox
+    Position.X = 8.000000000000000000
+    Position.Y = 13.000000000000000000
+    Size.Width = 377.000000000000000000
+    Size.Height = 108.000000000000000000
+    Size.PlatformDefault = False
+    Text = #20998#31199#26174#31034
+    TabOrder = 1
+    object Label1: TLabel
+      Position.X = 32.000000000000000000
+      Position.Y = 24.000000000000000000
+      Size.Width = 114.000000000000000000
+      Size.Height = 17.000000000000000000
+      Size.PlatformDefault = False
+      Text = #20998#32452#21015#34920#26174#31034#21015#25968
+      TabOrder = 7
+    end
+    object Label2: TLabel
+      Position.X = 224.000000000000000000
+      Position.Y = 26.000000000000000000
+      Size.Width = 114.000000000000000000
+      Size.Height = 17.000000000000000000
+      Size.PlatformDefault = False
+      Text = #20998#32452#26465#30446#39640#24230
+      TabOrder = 9
+    end
+    object spinboxColnum: TSpinBox
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 6
+      Cursor = crArrow
+      Value = 1.000000000000000000
+      CanFocus = False
+      Position.X = 32.000000000000000000
+      Position.Y = 51.000000000000000000
+      Size.Width = 114.000000000000000000
+      Size.Height = 22.000000000000000000
+      Size.PlatformDefault = False
+      OnChange = spinboxColnumChange
+    end
+    object tracbarGroupItemHeight: TSpinBox
+      Touch.InteractiveGestures = [LongTap, DoubleTap]
+      TabOrder = 8
+      Cursor = crArrow
+      DecimalDigits = 1
+      Min = 20.000000000000000000
+      Value = 35.000000000000000000
+      ValueType = Float
+      CanFocus = False
+      Increment = 0.100000001490116100
+      KeyboardType = NumbersAndPunctuation
+      Position.X = 224.000000000000000000
+      Position.Y = 51.000000000000000000
+      Size.Width = 114.000000000000000000
+      Size.Height = 22.000000000000000000
+      Size.PlatformDefault = False
+      OnChange = tracbarGroupItemHeightChange
+    end
+  end
+  object TGroupBox
+    Position.X = 232.000000000000000000
+    Position.Y = 136.000000000000000000
+    Size.Width = 153.000000000000000000
+    Size.Height = 113.000000000000000000
+    Size.PlatformDefault = False
+    Text = #39118#26684
+    TabOrder = 8
+    object rbAuto: TRadioButton
+      Position.X = 17.000000000000000000
+      Position.Y = 24.000000000000000000
+      TabOrder = 40
+      Text = #33258#21160
+      OnChange = rbThemeChange
+    end
+    object rbLignt: TRadioButton
+      Position.X = 17.000000000000000000
+      Position.Y = 51.000000000000000000
+      TabOrder = 39
+      Text = #27973#33394
+      OnChange = rbThemeChange
+    end
+    object rbDark: TRadioButton
+      Position.X = 17.000000000000000000
+      Position.Y = 78.000000000000000000
+      TabOrder = 38
+      Text = #28145#33394
+      OnChange = rbThemeChange
+    end
+  end
+  object TGroupBox
+    Position.X = 8.000000000000000000
+    Position.Y = 136.000000000000000000
+    Size.Width = 209.000000000000000000
+    Size.Height = 113.000000000000000000
+    Size.PlatformDefault = False
+    Text = #23631#24149#40736#26631#26816#27979#35282
+    TabOrder = 6
+    object chkLeftTop: TCheckBox
+      Position.X = 16.000000000000000000
+      Position.Y = 32.000000000000000000
+      Size.Width = 73.000000000000000000
+      Size.Height = 19.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 40
+      Text = #24038#19978#35282
+    end
+    object chkRightBottom: TCheckBox
+      Position.X = 120.000000000000000000
+      Position.Y = 67.000000000000000000
+      Size.Width = 73.000000000000000000
+      Size.Height = 19.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 38
+      Text = #21491#19979#33050
+    end
+    object chkRightTop: TCheckBox
+      Position.X = 120.000000000000000000
+      Position.Y = 32.000000000000000000
+      Size.Width = 73.000000000000000000
+      Size.Height = 19.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 41
+      Text = #21491#19978#35282
+    end
+    object chkLeftBottom: TCheckBox
+      Position.X = 16.000000000000000000
+      Position.Y = 67.000000000000000000
+      Size.Width = 73.000000000000000000
+      Size.Height = 19.000000000000000000
+      Size.PlatformDefault = False
+      TabOrder = 39
+      Text = #24038#19979#35282
+    end
+  end
+end

@@ -1,0 +1,8 @@
+{
+  "editor.glyphMargin": true,
+  "debug.allowBreakpointsEverywhere": true,
+  "files.exclude": {
+    "**/__history": true,
+    "**/__recovery": true
+  }
+}

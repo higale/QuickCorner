@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SSH_CMD_CONFIG="${SSH_CMD_CONFIG:-$SCRIPT_DIR/ssh-cmd.local}"
+
+SSH_TARGET_ENV="${SSH_TARGET:-}"
+SSH_OPTS_ENV="${SSH_OPTS:-}"
+WIN_PROJECT_DIR_ENV="${WIN_PROJECT_DIR:-}"
+
+if [[ -f "$SSH_CMD_CONFIG" ]]; then
+  # shellcheck source=/dev/null
+  source "$SSH_CMD_CONFIG"
+fi
+
+SSH_TARGET="${SSH_TARGET:-}"
+SSH_OPTS="${SSH_OPTS:-}"
+WIN_PROJECT_DIR="${WIN_PROJECT_DIR:-}"
+
+if [[ -n "$SSH_TARGET_ENV" ]]; then
+  SSH_TARGET="$SSH_TARGET_ENV"
+fi
+if [[ -n "$SSH_OPTS_ENV" ]]; then
+  SSH_OPTS="$SSH_OPTS_ENV"
+fi
+if [[ -n "$WIN_PROJECT_DIR_ENV" ]]; then
+  WIN_PROJECT_DIR="$WIN_PROJECT_DIR_ENV"
+fi
+
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $0 <windows command> [args...]" >&2
+  echo "Example: $0 'build.cmd' Debug Win64" >&2
+  echo "Config: $SSH_CMD_CONFIG" >&2
+  exit 2
+fi
+
+if [[ -z "$SSH_TARGET" ]]; then
+  echo "SSH_TARGET is required" >&2
+  echo "Set it in $SSH_CMD_CONFIG or pass SSH_TARGET=user@host." >&2
+  exit 2
+fi
+
+if [[ -z "$WIN_PROJECT_DIR" ]]; then
+  echo "WIN_PROJECT_DIR is required" >&2
+  echo "Set it in $SSH_CMD_CONFIG or pass WIN_PROJECT_DIR=C:\\path\\to\\QuickCorner." >&2
+  exit 2
+fi
+
+WIN_CMD="$*"
+REMOTE_CMD="cd /d $WIN_PROJECT_DIR && $WIN_CMD"
+
+echo "[INFO] SSH target: $SSH_TARGET"
+echo "[INFO] Project: $WIN_PROJECT_DIR"
+echo "[INFO] Command: $WIN_CMD"
+
+if [[ -n "$SSH_OPTS" ]]; then
+  # shellcheck disable=SC2206
+  SSH_ARGS=($SSH_OPTS)
+  ssh "${SSH_ARGS[@]}" "$SSH_TARGET" "cmd.exe /d /s /c \"$REMOTE_CMD\""
+else
+  ssh "$SSH_TARGET" "cmd.exe /d /s /c \"$REMOTE_CMD\""
+fi
