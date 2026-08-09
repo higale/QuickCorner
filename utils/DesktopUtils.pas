@@ -20,6 +20,7 @@ procedure SetOnApplicationReopen(AValue: TNotifyEvent);
 procedure SetOnApplicationTerminating(const AValue: TProc);
 procedure ReleaseDesktopResources;
 
+function GetApplicationVersion: string;
 procedure ActivateForm(AForm: TForm);
 function GetPointerPosition(out AMousePos: TPointF): Boolean;
 procedure PlacePopupFormNearOwner(APopupForm, AOwnerForm: TForm);
@@ -69,6 +70,33 @@ uses
 var
   GOnSecondInstance: TNotifyEvent;
   GPendingSecondInstance: Boolean;
+
+function GetApplicationVersion: string;
+{$IFDEF MSWINDOWS}
+var
+  LBuild: Cardinal;
+  LMajor: Cardinal;
+  LMinor: Cardinal;
+{$ENDIF}
+{$IFDEF MACOS}
+var
+  LBundle: NSBundle;
+  LValue: Pointer;
+{$ENDIF}
+begin
+  Result := '';
+{$IFDEF MSWINDOWS}
+  if GetProductVersion(ParamStr(0), LMajor, LMinor, LBuild) then
+    Result := Format('%d.%d.%d', [LMajor, LMinor, LBuild]);
+{$ENDIF}
+{$IFDEF MACOS}
+  LBundle := TNSBundle.Wrap(TNSBundle.OCClass.mainBundle);
+  LValue := LBundle.objectForInfoDictionaryKey(
+    StrToNSStr('CFBundleShortVersionString'));
+  if LValue <> nil then
+    Result := NSStrToStr(TNSString.Wrap(LValue));
+{$ENDIF}
+end;
 
 {$IFDEF MSWINDOWS}
 
@@ -157,6 +185,26 @@ begin
     ATarget := NormalizeLaunchTarget(ATarget);
 end;
 
+function LaunchWindowsShellTarget(const ATarget, AArguments: string;
+  out AError: string): Boolean;
+var
+  LExecuteInfo: TShellExecuteInfo;
+begin
+  AError := '';
+  FillChar(LExecuteInfo, SizeOf(LExecuteInfo), 0);
+  LExecuteInfo.cbSize := SizeOf(LExecuteInfo);
+  LExecuteInfo.fMask := SEE_MASK_NOCLOSEPROCESS;
+  LExecuteInfo.lpVerb := 'open';
+  LExecuteInfo.lpFile := PChar(ATarget);
+  LExecuteInfo.lpParameters := PChar(AArguments);
+  LExecuteInfo.nShow := SW_SHOWNORMAL;
+  Result := ShellExecuteEx(@LExecuteInfo);
+  if not Result then
+    AError := SysErrorMessage(GetLastError);
+  if LExecuteInfo.hProcess <> 0 then
+    CloseHandle(LExecuteInfo.hProcess);
+end;
+
 function LaunchWindowsApplication(const ATarget, AArguments: string;
   ARunAsAdministrator: Boolean; out AError: string): Boolean;
 var
@@ -165,6 +213,7 @@ var
   LComResult: HRESULT;
   LInitializeResult: HRESULT;
   LProcessId: DWORD;
+  LShellError: string;
 begin
   AError := '';
   if not IsWindowsApplicationTarget(ATarget, LAppUserModelId) then
@@ -183,21 +232,31 @@ begin
       CLSID_ApplicationActivationManager, nil, CLSCTX_INPROC_SERVER,
       IApplicationActivationManager, LActivationManager));
     if not Result then
+      AError := 'Unable to create the Windows application activation manager'
+    else
     begin
-      AError := 'Unable to create the Windows application activation manager';
-      Exit;
+      LProcessId := 0;
+      LComResult := LActivationManager.ActivateApplication(
+        PWideChar(LAppUserModelId), PWideChar(AArguments), AO_NONE, LProcessId);
+      Result := Succeeded(LComResult);
+      if not Result then
+        AError := Format('Unable to activate %s (0x%.8x)',
+          [LAppUserModelId, Cardinal(LComResult)]);
     end;
-    LProcessId := 0;
-    LComResult := LActivationManager.ActivateApplication(
-      PWideChar(LAppUserModelId), PWideChar(AArguments), AO_NONE, LProcessId);
-    Result := Succeeded(LComResult);
-    if not Result then
-      AError := Format('Unable to activate %s (0x%.8x)',
-        [LAppUserModelId, Cardinal(LComResult)]);
   finally
     if Succeeded(LInitializeResult) then
       CoUninitialize;
   end;
+  if Result then
+    Exit;
+  if LaunchWindowsShellTarget(ATarget, AArguments, LShellError) then
+  begin
+    AError := '';
+    Exit(True);
+  end;
+  if not LShellError.IsEmpty then
+    AError := AError + sLineBreak + 'Unable to open the shell target: ' +
+      LShellError;
 end;
 
 function ExtractShellTargetIcon(const ATarget: string): HICON;

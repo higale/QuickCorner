@@ -37,7 +37,7 @@ uses pub, DesktopUtils;
 procedure TFormAbout.FormShow(Sender: TObject);
 begin
   lblText.Text := app_name;
-  lblBY.Text := app_by;
+  lblBY.Text := g_pub.AppVersion + ' by gale 2026';
   lblGit.Text := url_project;
   PlacePopupFormNearOwner(Self, g_pub.FormMain);
   g_pub.ThemeManager.ApplyToForm(Self);

@@ -282,7 +282,7 @@ begin
   FTrayIcon.DefaultActionText := 'Open QuickCorner';
   FTrayIcon.FallbackTitle := 'QC';
   FTrayIcon.ShowAppOnTaskbar := False;
-  FTrayIcon.Hint := app_name + ' ' + app_version;
+  FTrayIcon.Hint := app_name + ' ' + g_pub.AppVersion;
   FTrayIcon.PopupMenu := pmMain;
   FTrayIcon.OnClick := TrayIconClick;
   FTrayIcon.Visible := True;

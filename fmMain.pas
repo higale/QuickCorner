@@ -271,7 +271,7 @@ begin
   // Caption := APP_ONCE_TITLE;
   g_pub.SetThemeMode(g_pub.ThemeMode);
   FHasPopWin := False;
-  lblCaption.Text := app_name + ' ' + app_version;
+  lblCaption.Text := app_name + ' ' + g_pub.AppVersion;
   FWinSizeHelper := TWinSizeHelper.Create(self);
   FWinSizeHelper.SetControlled(pnlFrame);
   FWinSizeHelper.SetTitleBar(lytCaption);

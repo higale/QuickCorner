@@ -9,8 +9,6 @@ uses
 
 const
   app_name = 'QuickCorner';
-  app_version = 'v1.0.5';
-  app_by = app_version + ' by gale 2026';
   url_project = 'https://github.com/higale/QuickCorner';
   data_dir_name = '.galeQuickCorner';
 
@@ -27,6 +25,7 @@ type
     FHotCorners: THotCorners;
     FThemeManager: TThemeManager;
     FThemeMode: TThemeMode;
+    FAppVersion: string;
     procedure ApplyTheme(Sender: TObject; AMode: TThemeMode; ADark: Boolean);
     function GetGroupIndex: Integer;
     procedure SetGroupIndex(Value: Integer);
@@ -35,6 +34,7 @@ type
     ItemClipboard: TRJSON;
     property IniPath: string read FIniPath;
     property TempPath: string read FTempPath;
+    property AppVersion: string read FAppVersion;
     property FormGod: TFormGod read FFormGod write FFormGod;
     property FormMain: TFormMain read FFormMain write FFormMain;
     property GroupIndex: Integer read GetGroupIndex write SetGroupIndex;
@@ -65,6 +65,7 @@ uses DesktopUtils;
 constructor TPub.Create;
 begin
   inherited;
+  FAppVersion := 'v' + GetApplicationVersion;
   FIniPath := IncludeTrailingPathDelimiter(TPath.Combine(GetUserHomePath,
     data_dir_name));
   ForceDirectories(FIniPath);
@@ -239,7 +240,7 @@ var
   LTempFile: string;
 begin
   Config['app_name'] := app_name;
-  Config['app_ver'] := app_version;
+  Config['app_ver'] := FAppVersion;
   LConfigFile := FIniPath + 'config.json';
   LBackupFile := LConfigFile + '.bak';
   LTempFile := TPath.Combine(FIniPath, TPath.GetRandomFileName);
