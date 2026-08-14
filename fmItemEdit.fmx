@@ -70,6 +70,17 @@ object FormItemEdit: TFormItemEdit
     TabOrder = 15
     Text = #31649#29702#21592#26435#38480#36816#34892
   end
+  object cbNewInstance: TCheckBox
+    CanFocus = False
+    Position.X = 256.000000000000000000
+    Position.Y = 36.000000000000000000
+    Size.Width = 129.000000000000000000
+    Size.Height = 19.000000000000000000
+    Size.PlatformDefault = False
+    TabOrder = 18
+    Text = #26032#23454#20363#36816#34892
+    Visible = False
+  end
   object edtCaption: TEdit
     Touch.InteractiveGestures = [LongTap, DoubleTap]
     TabOrder = 5

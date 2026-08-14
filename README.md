@@ -12,6 +12,8 @@ QuickCorner（快捷角）是一款基于 Delphi FireMonkey 开发的轻量级�
 启动器。将鼠标移动到指定屏幕角落，即可快速唤出面板，按分组管理和启动
 常用应用、文件及命令。
 
+<img src="image/quickcorner-ui.png" alt="QuickCorner 界面" width="720">
+
 ## Features
 
 - Configurable multi-select screen-corner activation and automatic hiding
@@ -72,9 +74,8 @@ with PAServer and a matching macOS SDK configured:
 build.cmd Debug OSX64
 ```
 
-This target is suitable for development smoke tests, not distribution. See
-[docs/MACOS_PORTING.md](docs/MACOS_PORTING.md) for the verified scope,
-remaining work, and release acceptance criteria.
+This target is suitable for development smoke tests, not distribution. The
+platform status above summarizes the verified scope and remaining work.
 
 ## Repository Layout
 
@@ -88,11 +89,10 @@ fmGroupEdit.*            Group editor
 pub.pas                  Shared state and configuration
 utils/                   JSON, tray, window, and system helpers
 QuickCorner.Artwork/     Application icons and platform artwork
-docs/                    Architecture and porting notes
+docs/                    Architecture notes
 ```
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [macOS porting plan](docs/MACOS_PORTING.md)
 - [Development conventions](AGENTS.md)

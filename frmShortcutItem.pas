@@ -445,6 +445,8 @@ begin
   FormItemEdit.edtParam.Text := FSelected.JsonData['param'];
   FormItemEdit.edtWorkDir.Text := FSelected.JsonData['work_dir'];
   FormItemEdit.ImageBase64 := FSelected.JsonData['icon'].ToStr('');
+  FormItemEdit.cbNewInstance.IsChecked :=
+    FSelected.JsonData['new_instance'].ToBool(False);
   FormItemEdit.cbRunas.IsChecked := FSelected.JsonData['runas'].ToBool(false);
   g_pub.FormMain.HasPopWin := True;
   FormItemEdit.edtCaption.SetFocus;
@@ -458,6 +460,8 @@ begin
         FSelected.JsonData['exefile'] := FormItemEdit.edtExefile.Text;
         FSelected.JsonData['param'] := FormItemEdit.edtParam.Text;
         FSelected.JsonData['work_dir'] := FormItemEdit.edtWorkDir.Text;
+        FSelected.JsonData['new_instance'] :=
+          FormItemEdit.cbNewInstance.IsChecked;
         FSelected.JsonData['runas'] := FormItemEdit.cbRunas.IsChecked;
         FSelected.JsonData['icon'] := FormItemEdit.ImageBase64;
         g_pub.SaveConfig;
@@ -562,6 +566,7 @@ begin
   LRequest.Target := JsonData['exefile'];
   LRequest.Arguments := JsonData['param'];
   LRequest.WorkingDirectory := JsonData['work_dir'];
+  LRequest.ForceNewInstance := JsonData['new_instance'].ToBool(False);
   LRequest.RunAsAdministrator := JsonData['runas'].ToBool(False);
   try
     if not Launch(LRequest, LError) then
@@ -646,6 +651,7 @@ begin
   end
   else if Button = TMouseButton.mbLeft then
   begin
+    FDragJsonData.Reset;
     FDragJsonData := JsonData;
     FMouseDownPos := Screen.MousePos;
     FMouseDowned := True;

@@ -649,6 +649,7 @@ begin
         item['exefile'] := FormItemEdit.edtExefile.Text;
         item['param'] := FormItemEdit.edtParam.Text;
         item['work_dir'] := FormItemEdit.edtWorkDir.Text;
+        item['new_instance'] := FormItemEdit.cbNewInstance.IsChecked;
         item['runas'] := FormItemEdit.cbRunas.IsChecked;
         item['icon'] := FormItemEdit.ImageBase64;
         FItemList.JsonData['items'].Add(item);

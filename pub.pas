@@ -184,16 +184,19 @@ begin
       if LGroups.IsArray then
         for I := 0 to LGroups.Count - 1 do
         begin
+          LGroup.Reset;
           LGroup := LGroups[I];
           if not LGroup.IsObject then
             raise EConvertError.CreateFmt(
               'groups.items[%d] 必须是对象', [I]);
+          LItems.Reset;
           LItems := LGroup['items'];
           RequireArrayOrNil(LItems,
             Format('groups.items[%d].items', [I]));
           if LItems.IsArray then
             for J := 0 to LItems.Count - 1 do
             begin
+              LItem.Reset;
               LItem := LItems[J];
               if not LItem.IsObject then
                 raise EConvertError.CreateFmt(

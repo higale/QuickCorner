@@ -11,6 +11,7 @@ type
     Target: string;
     Arguments: string;
     WorkingDirectory: string;
+    ForceNewInstance: Boolean;
     RunAsAdministrator: Boolean;
   end;
 
@@ -754,7 +755,8 @@ begin
 end;
 
 function LaunchMacApplication(const ATarget: string;
-  const AArguments: TArray<string>; out AError: string): Boolean;
+  const AArguments: TArray<string>; AForceNewInstance: Boolean;
+  out AError: string): Boolean;
 var
   LArguments: NSMutableArray;
   LConfiguration: NSMutableDictionary;
@@ -782,8 +784,9 @@ begin
       LKey := StrToNSStr('NSWorkspaceLaunchConfigurationArguments');
       LConfiguration.setObject((LArguments as ILocalObject).GetObjectID,
         (LKey as ILocalObject).GetObjectID);
-      LOptions := LOptions or NSWorkspaceLaunchNewInstance;
     end;
+    if AForceNewInstance or (Length(AArguments) > 0) then
+      LOptions := LOptions or NSWorkspaceLaunchNewInstance;
     LError := nil;
     LRunningApplication := LWorkspace.launchApplicationAtURL(LURL, LOptions,
       LConfiguration, @LError);
@@ -1557,7 +1560,8 @@ begin
   LWorkingDirectory := ExpandPath(ARequest.WorkingDirectory.Trim);
   if DirectoryExists(LTarget) and
     SameText(ExtractFileExt(ExcludeTrailingPathDelimiter(LTarget)), '.app') then
-    Exit(LaunchMacApplication(LTarget, LArguments, AError));
+    Exit(LaunchMacApplication(LTarget, LArguments,
+      ARequest.ForceNewInstance, AError));
   LTargetUTF8 := UTF8String(LTarget);
   if FileExists(LTarget) and
     (HasFileAccess(PAnsiChar(LTargetUTF8), CExecutePermission) = 0) then

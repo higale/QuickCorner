@@ -45,7 +45,8 @@ The configuration is stored as JSON. The important logical sections are:
 - UI theme, auto-hide, group-list layout, and window size
 - Selected group
 - Groups with caption, remark, icon, and shortcut items
-- Shortcut caption, target, arguments, working directory, icon, and elevation
+- Shortcut caption, target, arguments, working directory, icon, elevation, and
+  macOS new-instance preference
 
 Both Windows and macOS store the configuration at
 `~/.galeQuickCorner/config.json`.
@@ -75,6 +76,10 @@ The desktop utilities cover:
 - Reveal in Explorer or Finder
 - Environment and home-path expansion
 - Application icon extraction
+
+On macOS, a shortcut may explicitly request a new application instance.
+Application arguments also imply a new instance because the workspace launch
+configuration only delivers argument arrays to a newly launched application.
 
 Both desktop platforms use the same timer polling path. On Windows, hot-corner
 hit testing uses physical mouse and display bounds, and placement uses the

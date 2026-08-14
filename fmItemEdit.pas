@@ -12,6 +12,7 @@ type
   TFormItemEdit = class(TForm)
     btnCanel: TCornerButton;
     btnOK: TCornerButton;
+    cbNewInstance: TCheckBox;
     cbRunas: TCheckBox;
     edtExefile: TEdit;
     edtParam: TEdit;
@@ -83,9 +84,11 @@ begin
 {$IFDEF MSWINDOWS}
   SaveDialogImage.Options := SaveDialogImage.Options +
     [TOpenOption.ofOverwritePrompt];
+  cbNewInstance.Visible := False;
 {$ENDIF}
 {$IFDEF MACOS}
   cbRunas.Visible := False;
+  cbNewInstance.Visible := True;
 {$ENDIF}
   BitmapFromBase64(imgIcon.Bitmap, FImageBase64);
   PlacePopupFormNearOwner(Self, g_pub.FormMain);
