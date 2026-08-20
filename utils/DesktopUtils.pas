@@ -63,7 +63,7 @@ uses
   Macapi.CoreGraphics, Macapi.Helpers,
   Macapi.ObjCRuntime,
   Macapi.CoreFoundation,
-  Posix.Base,
+  Posix.Base, Posix.Unistd,
   FMX.Platform.Mac
 {$ENDIF}
     ;
@@ -319,6 +319,7 @@ const
   CLockNonBlocking = 4;
   CLockUnlock = 8;
   CExecutePermission = 1;
+  CUserExecutableFileMode = 448;
   CWordExpandNoCommand = 4;
 
 type
@@ -363,6 +364,9 @@ function flock(AFileDescriptor, AOperation: Integer): Integer; cdecl;
 
 function HasFileAccess(APath: MarshaledAString; AMode: Integer): Integer; cdecl;
   external libc name _PU + 'access';
+
+function ChangeFileMode(APath: MarshaledAString; AMode: Integer): Integer; cdecl;
+  external libc name _PU + 'chmod';
 
 function ExpandCommandLineWords(AWords: MarshaledAString;
   var AExpansion: TWordExpansion; AFlags: Integer): Integer; cdecl;
@@ -736,16 +740,6 @@ begin
   end;
 end;
 
-function IsMacTerminalScript(const ATarget: string): Boolean;
-var
-  LExtension: string;
-begin
-  LExtension := ExtractFileExt(ATarget);
-  Result := SameText(LExtension, '.sh') or SameText(LExtension, '.bash') or
-    SameText(LExtension, '.zsh') or SameText(LExtension, '.command') or
-    SameText(LExtension, '.tool');
-end;
-
 function CreateTargetURL(const ATarget: string): NSURL;
 begin
   if FileExists(ATarget) or DirectoryExists(ATarget) then
@@ -805,46 +799,7 @@ begin
   end;
 end;
 
-function LaunchMacExecutable(const ATarget, AWorkingDirectory: string;
-  const AArguments: TArray<string>; out AError: string): Boolean;
-var
-  LNativeArguments: NSMutableArray;
-  LTask: NSTask;
-begin
-  if not AWorkingDirectory.IsEmpty and
-    not DirectoryExists(AWorkingDirectory) then
-  begin
-    AError := 'Working directory does not exist: ' + AWorkingDirectory;
-    Exit(False);
-  end;
-  LNativeArguments := nil;
-  LTask := nil;
-  try
-    try
-      LNativeArguments := CreateNativeStringArray(AArguments);
-      LTask := TNSTask.Create;
-      LTask.setLaunchPath(StrToNSStr(ATarget));
-      LTask.setArguments(LNativeArguments);
-      if not AWorkingDirectory.IsEmpty then
-        LTask.setCurrentDirectoryPath(StrToNSStr(AWorkingDirectory));
-      LTask.launch;
-      Result := True;
-    except
-      on E: Exception do
-      begin
-        AError := E.Message;
-        Result := False;
-      end;
-    end;
-  finally
-    if LTask <> nil then
-      LTask.release;
-    if LNativeArguments <> nil then
-      LNativeArguments.release;
-  end;
-end;
-
-function LaunchMacTerminalScript(const ATarget: string;
+function OpenMacTargetInTerminal(const ATarget: string;
   out AError: string): Boolean;
 const
   CTerminalBundleIdentifier = 'com.apple.Terminal';
@@ -863,9 +818,64 @@ begin
       StrToNSStr(CTerminalBundleIdentifier), NSWorkspaceLaunchDefault,
       nil, nil);
     if not Result then
-      AError := 'Unable to open script in Terminal: ' + ATarget;
+      AError := 'Unable to open in Terminal: ' + ATarget;
   finally
     LURLs.release;
+  end;
+end;
+
+function QuoteShellArgument(const AValue: string): string;
+begin
+  Result := #39 + StringReplace(AValue, #39,
+    #39 + '\' + #39 + #39, [rfReplaceAll]) + #39;
+end;
+
+function LaunchMacConsoleTarget(const ATarget, AWorkingDirectory: string;
+  const AArguments: TArray<string>; out AError: string): Boolean;
+var
+  LArgument: string;
+  LCommand: string;
+  LLauncherPath: string;
+  LLauncherPathUTF8: UTF8String;
+  LScript: string;
+begin
+  if not AWorkingDirectory.IsEmpty and
+    not DirectoryExists(AWorkingDirectory) then
+  begin
+    AError := 'Working directory does not exist: ' + AWorkingDirectory;
+    Exit(False);
+  end;
+  LLauncherPath := TPath.Combine(TPath.GetTempPath,
+    TPath.GetFileNameWithoutExtension(TPath.GetRandomFileName) + '.command');
+  LCommand := 'exec ' + QuoteShellArgument(ATarget);
+  for LArgument in AArguments do
+    LCommand := LCommand + ' ' + QuoteShellArgument(LArgument);
+  LScript := '#!/bin/zsh' + sLineBreak +
+    'rm -f -- "$0"' + sLineBreak;
+  if not AWorkingDirectory.IsEmpty then
+    LScript := LScript + 'cd -- ' + QuoteShellArgument(AWorkingDirectory) +
+      ' || exit $?' + sLineBreak;
+  LScript := LScript + LCommand + sLineBreak;
+  try
+    TFile.WriteAllBytes(LLauncherPath, TEncoding.UTF8.GetBytes(LScript));
+    LLauncherPathUTF8 := UTF8String(LLauncherPath);
+    if ChangeFileMode(PAnsiChar(LLauncherPathUTF8),
+      CUserExecutableFileMode) <> 0 then
+    begin
+      AError := 'Unable to make Terminal launcher executable';
+      DeleteFile(LLauncherPath);
+      Exit(False);
+    end;
+    Result := OpenMacTargetInTerminal(LLauncherPath, AError);
+    if not Result then
+      DeleteFile(LLauncherPath);
+  except
+    on E: Exception do
+    begin
+      AError := E.Message;
+      DeleteFile(LLauncherPath);
+      Result := False;
+    end;
   end;
 end;
 
@@ -1565,12 +1575,8 @@ begin
   LTargetUTF8 := UTF8String(LTarget);
   if FileExists(LTarget) and
     (HasFileAccess(PAnsiChar(LTargetUTF8), CExecutePermission) = 0) then
-  begin
-    if IsMacTerminalScript(LTarget) and (Length(LArguments) = 0) and
-      LWorkingDirectory.IsEmpty then
-      Exit(LaunchMacTerminalScript(LTarget, AError));
-    Exit(LaunchMacExecutable(LTarget, LWorkingDirectory, LArguments, AError));
-  end;
+    Exit(LaunchMacConsoleTarget(LTarget, LWorkingDirectory, LArguments,
+      AError));
   if Length(LArguments) > 0 then
   begin
     AError := 'Arguments require an application or executable target';
