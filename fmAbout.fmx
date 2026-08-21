@@ -132,7 +132,7 @@ object FormAbout: TFormAbout
       Size.Width = 253.000000000000000000
       Size.Height = 17.000000000000000000
       Size.PlatformDefault = False
-      Text = 'v1.0.8 by gale 2026'
+      Text = 'v1.0.9 by gale 2026'
       TabOrder = 4
     end
   end

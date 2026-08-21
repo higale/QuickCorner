@@ -830,6 +830,12 @@ begin
     #39 + '\' + #39 + #39, [rfReplaceAll]) + #39;
 end;
 
+function IsMacCommandName(const ATarget: string): Boolean;
+begin
+  Result := not ATarget.IsEmpty and (Pos('/', ATarget) = 0) and
+    (Pos(':', ATarget) = 0);
+end;
+
 function LaunchMacConsoleTarget(const ATarget, AWorkingDirectory: string;
   const AArguments: TArray<string>; out AError: string): Boolean;
 var
@@ -855,6 +861,12 @@ begin
   if not AWorkingDirectory.IsEmpty then
     LScript := LScript + 'cd -- ' + QuoteShellArgument(AWorkingDirectory) +
       ' || exit $?' + sLineBreak;
+  if IsMacCommandName(ATarget) then
+    LScript := LScript + 'if ! command -v -- ' +
+      QuoteShellArgument(ATarget) + ' >/dev/null 2>&1; then' + sLineBreak +
+      '  echo ' + QuoteShellArgument('QuickCorner: command not found: ' +
+      ATarget) + ' >&2' + sLineBreak + '  exit 127' + sLineBreak +
+      'fi' + sLineBreak;
   LScript := LScript + LCommand + sLineBreak;
   try
     TFile.WriteAllBytes(LLauncherPath, TEncoding.UTF8.GetBytes(LScript));
@@ -1575,6 +1587,9 @@ begin
   LTargetUTF8 := UTF8String(LTarget);
   if FileExists(LTarget) and
     (HasFileAccess(PAnsiChar(LTargetUTF8), CExecutePermission) = 0) then
+    Exit(LaunchMacConsoleTarget(LTarget, LWorkingDirectory, LArguments,
+      AError));
+  if not FileExists(LTarget) and IsMacCommandName(LTarget) then
     Exit(LaunchMacConsoleTarget(LTarget, LWorkingDirectory, LArguments,
       AError));
   if Length(LArguments) > 0 then
